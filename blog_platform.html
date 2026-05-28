@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BlogSpace - Platform with Comments</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #f5c518;
+    --accent2: #e05a2b;
+    --text: #f0ece4;
+    --muted: #888;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ---- SCREENS ---- */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ---- NAV ---- */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .nav-logo span { color: var(--accent2); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-user {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .nav-user strong { color: var(--text); }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover { background: #e0b010; transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger {
+    background: #c0392b;
+    color: #fff;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+  }
+  .btn-danger:hover { background: #a93226; }
+  .btn-sm {
+    padding: 6px 14px;
+    font-size: 0.8rem;
+  }
+
+  /* ---- AUTH SCREEN ---- */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 30% 50%, #1a1200 0%, var(--bg) 70%);
+  }
+  #auth-screen.active { display: flex; }
+  .auth-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  }
+  .auth-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .auth-title span { color: var(--accent); }
+  .auth-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 32px;
+  }
+  .auth-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 28px;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .auth-tab.active {
+    background: var(--accent);
+    color: #000;
+  }
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+  .form-group textarea { resize: vertical; min-height: 120px; }
+  .auth-error {
+    color: #e74c3c;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .auth-error.show { display: block; }
+
+  /* ---- BLOG SCREEN ---- */
+  #blog-screen { min-height: 100vh; }
+  #blog-screen.active { display: block; }
+
+  .blog-hero {
+    background: linear-gradient(135deg, #1a1200 0%, #0d0d0d 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 32px 48px;
+    text-align: center;
+  }
+  .blog-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .blog-hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+    border-bottom: 3px solid var(--accent2);
+  }
+  .blog-hero p {
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto 28px;
+  }
+
+  .blog-layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 32px;
+    align-items: start;
+  }
+  @media(max-width:768px) {
+    .blog-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ---- POST FORM ---- */
+  .post-form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+  .post-form-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+
+  /* ---- POSTS LIST ---- */
+  .posts-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .posts-section h2 span {
+    color: var(--accent);
+    font-size: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    margin-left: 8px;
+  }
+
+  .post-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .post-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .post-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .post-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .post-author-info .name {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .post-author-info .date {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .post-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .post-body {
+    color: #bbb;
+    font-size: 0.93rem;
+    line-height: 1.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .post-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .post-stats {
+    display: flex;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .post-stats span { display: flex; align-items: center; gap: 4px; }
+  .post-actions { display: flex; gap: 8px; }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .sidebar-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .val {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .user-list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .user-list-item:last-child { border-bottom: none; }
+  .user-list-item .mini-av {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* ---- POST DETAIL SCREEN ---- */
+  #detail-screen { min-height: 100vh; }
+  #detail-screen.active { display: block; }
+
+  .detail-container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    cursor: pointer;
+    margin-bottom: 28px;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--accent); }
+  .detail-post {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    margin-bottom: 32px;
+  }
+  .detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+  .detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--accent2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #fff;
+  }
+  .detail-body {
+    color: #ccc;
+    line-height: 1.85;
+    font-size: 1rem;
+  }
+  .detail-post-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ---- COMMENTS ---- */
+  .comments-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .comment-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .comment-form h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: var(--accent);
+  }
+  .comment-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .comment-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .comment-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+  .comment-author .av {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #2a5a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .comment-author strong { color: var(--text); }
+  .comment-author span { color: var(--muted); }
+  .comment-body {
+    color: #bbb;
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+  .comment-delete {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .comment-delete:hover {
+    background: #c0392b22;
+    color: #e74c3c;
+  }
+  .no-comments {
+    text-align: center;
+    color: var(--muted);
+    padding: 32px;
+    font-size: 0.9rem;
+  }
+  .no-posts {
+    text-align: center;
+    color: var(--muted);
+    padding: 48px;
+    font-size: 0.9rem;
+  }
+
+  /* ---- TOAST ---- */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: #000;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .toast.error {
+    background: #e74c3c;
+    color: #fff;
+  }
+
+  /* ---- EDIT FORM ---- */
+  .edit-form-inline {
+    display: none;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+  .edit-form-inline.open { display: block; }
+  .edit-form-inline input,
+  .edit-form-inline textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .edit-form-inline input:focus,
+  .edit-form-inline textarea:focus { border-color: var(--accent); }
+  .edit-form-inline textarea { min-height: 100px; resize: vertical; }
+  .edit-btns { display: flex; gap: 8px; }
+
+  /* ---- BADGE ---- */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .badge-you { background: #f5c51820; color: var(--accent); border: 1px solid var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================ -->
+<!-- AUTH SCREEN -->
+<!-- ============================================================ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-box">
+    <h2 class="auth-title">Blog<span>Space</span></h2>
+    <p class="auth-sub">Write, share, and discuss ideas with the world.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="Enter your username" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" />
+      </div>
+      <p class="auth-error" id="login-error"></p>
+      <button class="btn btn-primary" style="width:100%" onclick="handleLogin()">Sign In</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-username" placeholder="Choose a username" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Create a password (min 4 chars)" />
+      </div>
+      <p class="auth-error" id="reg-error"></p>
+      <button class="btn btn-primary" style="width:100%" onclick="handleRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- BLOG SCREEN -->
+<!-- ============================================================ -->
+<div id="blog-screen" class="screen">
+  <nav>
+    <div class="nav-logo" onclick="showBlog()">Blog<span>Space</span></div>
+    <div class="nav-right">
+      <span class="nav-user">Logged in as <strong id="nav-username"></strong></span>
+      <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="blog-hero">
+    <h1>Share Your <em>Ideas</em><br>With the World</h1>
+    <p>A place for curious minds to write, read, and connect through meaningful conversations.</p>
+    <button class="btn btn-primary" onclick="scrollToPostForm()">Write a Post ↓</button>
+  </div>
+
+  <div class="blog-layout">
+    <!-- MAIN -->
+    <div>
+      <div class="post-form-card" id="post-form-anchor">
+        <h3>✍️ Write a New Post</h3>
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="new-title" placeholder="Give your post a compelling title..." />
+        </div>
+        <div class="form-group">
+          <label>Content</label>
+          <textarea id="new-content" placeholder="What's on your mind? Share your thoughts, ideas, or stories..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="createPost()">Publish Post →</button>
+      </div>
+
+      <div class="posts-section">
+        <h2>Latest Posts <span id="post-count-label"></span></h2>
+        <div id="posts-container"></div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <div class="sidebar-card">
+        <h3>📊 Platform Stats</h3>
+        <div class="stat-row"><span>Total Posts</span><span class="val" id="stat-posts">0</span></div>
+        <div class="stat-row"><span>Total Comments</span><span class="val" id="stat-comments">0</span></div>
+        <div class="stat-row"><span>Registered Users</span><span class="val" id="stat-users">0</span></div>
+      </div>
+      <div class="sidebar-card">
+        <h3>👥 Community Members</h3>
+        <div id="user-list"></div>
+      </div>
+      <div class="sidebar-card">
+        <h3>💡 Tips for Writers</h3>
+        <p style="color:var(--muted);font-size:0.85rem;line-height:1.6">
+          • Write a clear, catchy title<br>
+          • Share personal experiences<br>
+          • Ask a question to spark discussion<br>
+          • Respond to comments to engage readers
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- POST DETAIL SCREEN -->
+<!-- ============================================================ -->
+<div id="detail-screen" class="screen">
+  <nav>
+    <div class="nav-logo" onclick="showBlog()">Blog<span>Space</span></div>
+    <div class="nav-right">
+      <span class="nav-user">Logged in as <strong id="nav-username2"></strong></span>
+      <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <div class="detail-container">
+    <button class="back-btn" onclick="showBlog()">← Back to Posts</button>
+
+    <div class="detail-post" id="detail-post-content"></div>
+
+    <div class="comments-section">
+      <h3 id="comments-heading">Comments</h3>
+
+      <div class="comment-form" id="comment-form-area">
+        <h4>💬 Leave a Comment</h4>
+        <div class="form-group">
+          <textarea id="comment-text" placeholder="Share your thoughts on this post..." style="min-height:90px"></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="submitComment()">Post Comment</button>
+      </div>
+
+      <div id="comments-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- JAVASCRIPT -->
+<!-- ============================================================ -->
+<script>
+// ----------------------------------------------------------------
+// DATA STORE (localStorage-backed)
+// ----------------------------------------------------------------
+const DB = {
+  get users() { return JSON.parse(localStorage.getItem('bs_users') || '[]'); },
+  set users(v) { localStorage.setItem('bs_users', JSON.stringify(v)); },
+  get posts() { return JSON.parse(localStorage.getItem('bs_posts') || '[]'); },
+  set posts(v) { localStorage.setItem('bs_posts', JSON.stringify(v)); },
+  get comments() { return JSON.parse(localStorage.getItem('bs_comments') || '[]'); },
+  set comments(v) { localStorage.setItem('bs_comments', JSON.stringify(v)); },
+  get session() { return JSON.parse(sessionStorage.getItem('bs_session') || 'null'); },
+  set session(v) { sessionStorage.setItem('bs_session', JSON.stringify(v)); },
+};
+
+let currentPostId = null;
+
+// ----------------------------------------------------------------
+// UTILITY
+// ----------------------------------------------------------------
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+}
+
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ----------------------------------------------------------------
+// AUTH
+// ----------------------------------------------------------------
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+  });
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('login-error').classList.remove('show');
+  document.getElementById('reg-error').classList.remove('show');
+}
+
+function handleRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const username = document.getElementById('reg-username').value.trim().toLowerCase();
+  const password = document.getElementById('reg-password').value;
+  const errEl = document.getElementById('reg-error');
+
+  if (!name || !username || !password) {
+    errEl.textContent = 'All fields are required.';
+    errEl.classList.add('show');
+    return;
+  }
+  if (password.length < 4) {
+    errEl.textContent = 'Password must be at least 4 characters.';
+    errEl.classList.add('show');
+    return;
+  }
+  const users = DB.users;
+  if (users.find(u => u.username === username)) {
+    errEl.textContent = 'Username already taken. Try another.';
+    errEl.classList.add('show');
+    return;
+  }
+  const newUser = { id: uid(), name, username, password, createdAt: Date.now() };
+  users.push(newUser);
+  DB.users = users;
+  DB.session = newUser;
+  showToast('Account created! Welcome, ' + name + '!');
+  enterBlog(newUser);
+}
+
+function handleLogin() {
+  const username = document.getElementById('login-username').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+
+  if (!username || !password) {
+    errEl.textContent = 'Please enter username and password.';
+    errEl.classList.add('show');
+    return;
+  }
+  const user = DB.users.find(u => u.username === username && u.password === password);
+  if (!user) {
+    errEl.textContent = 'Invalid username or password.';
+    errEl.classList.add('show');
+    return;
+  }
+  DB.session = user;
+  showToast('Welcome back, ' + user.name + '!');
+  enterBlog(user);
+}
+
+function handleLogout() {
+  DB.session = null;
+  sessionStorage.removeItem('bs_session');
+  showScreen('auth-screen');
+  showToast('Signed out successfully.');
+}
+
+function enterBlog(user) {
+  document.getElementById('nav-username').textContent = user.name;
+  document.getElementById('nav-username2').textContent = user.name;
+  showScreen('blog-screen');
+  renderBlog();
+}
+
+// ----------------------------------------------------------------
+// BLOG
+// ----------------------------------------------------------------
+function showBlog() {
+  const session = DB.session;
+  if (!session) { showScreen('auth-screen'); return; }
+  document.getElementById('nav-username').textContent = session.name;
+  showScreen('blog-screen');
+  renderBlog();
+}
+
+function renderBlog() {
+  renderPostsList();
+  renderSidebar();
+}
+
+function createPost() {
+  const session = DB.session;
+  if (!session) return;
+  const title = document.getElementById('new-title').value.trim();
+  const content = document.getElementById('new-content').value.trim();
+  if (!title || !content) {
+    showToast('Please fill in both title and content.', true);
+    return;
+  }
+  const post = {
+    id: uid(),
+    title,
+    content,
+    authorId: session.id,
+    authorName: session.name,
+    createdAt: Date.now(),
+    updatedAt: null
+  };
+  const posts = DB.posts;
+  posts.unshift(post);
+  DB.posts = posts;
+  document.getElementById('new-title').value = '';
+  document.getElementById('new-content').value = '';
+  showToast('Post published successfully!');
+  renderBlog();
+}
+
+function renderPostsList() {
+  const posts = DB.posts;
+  const comments = DB.comments;
+  const session = DB.session;
+  const container = document.getElementById('posts-container');
+  const label = document.getElementById('post-count-label');
+  label.textContent = posts.length ? '(' + posts.length + ' posts)' : '';
+
+  if (!posts.length) {
+    container.innerHTML = '<div class="no-posts">No posts yet. Be the first to write something! 🚀</div>';
+    return;
+  }
+
+  container.innerHTML = posts.map(post => {
+    const postComments = comments.filter(c => c.postId === post.id);
+    const isOwner = session && post.authorId === session.id;
+    return `
+      <div class="post-card" id="post-card-${post.id}">
+        <div class="post-card-meta">
+          <div class="post-avatar">${initials(post.authorName)}</div>
+          <div class="post-author-info">
+            <div class="name">${escHtml(post.authorName)} ${isOwner ? '<span class="badge badge-you">You</span>' : ''}</div>
+            <div class="date">${formatDate(post.createdAt)}${post.updatedAt ? ' · edited' : ''}</div>
+          </div>
+        </div>
+        <div class="post-title" onclick="openPost('${post.id}')">${escHtml(post.title)}</div>
+        <div class="post-body" onclick="openPost('${post.id}')">${escHtml(post.content)}</div>
+
+        ${isOwner ? `
+        <div class="edit-form-inline" id="edit-form-${post.id}">
+          <input type="text" id="edit-title-${post.id}" value="${escAttr(post.title)}" placeholder="Title" />
+          <textarea id="edit-content-${post.id}">${escHtml(post.content)}</textarea>
+          <div class="edit-btns">
+            <button class="btn btn-primary btn-sm" onclick="saveEdit('${post.id}')">Save Changes</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleEdit('${post.id}')">Cancel</button>
+          </div>
+        </div>` : ''}
+
+        <div class="post-footer">
+          <div class="post-stats">
+            <span>💬 ${postComments.length} comment${postComments.length !== 1 ? 's' : ''}</span>
+          </div>
+          <div class="post-actions">
+            <button class="btn btn-secondary btn-sm" onclick="openPost('${post.id}')">Read & Comment</button>
+            ${isOwner ? `
+              <button class="btn btn-secondary btn-sm" onclick="toggleEdit('${post.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePost('${post.id}')">Delete</button>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleEdit(postId) {
+  const form = document.getElementById('edit-form-' + postId);
+  form.classList.toggle('open');
+}
+
+function saveEdit(postId) {
+  const title = document.getElementById('edit-title-' + postId).value.trim();
+  const content = document.getElementById('edit-content-' + postId).value.trim();
+  if (!title || !content) {
+    showToast('Title and content cannot be empty.', true);
+    return;
+  }
+  const posts = DB.posts;
+  const idx = posts.findIndex(p => p.id === postId);
+  if (idx === -1) return;
+  posts[idx].title = title;
+  posts[idx].content = content;
+  posts[idx].updatedAt = Date.now();
+  DB.posts = posts;
+  showToast('Post updated!');
+  renderBlog();
+}
+
+function deletePost(postId) {
+  if (!confirm('Are you sure you want to delete this post? All comments will also be removed.')) return;
+  let posts = DB.posts;
+  posts = posts.filter(p => p.id !== postId);
+  DB.posts = posts;
+  let comments = DB.comments;
+  comments = comments.filter(c => c.postId !== postId);
+  DB.comments = comments;
+  showToast('Post deleted.');
+  renderBlog();
+}
+
+function renderSidebar() {
+  const posts = DB.posts;
+  const comments = DB.comments;
+  const users = DB.users;
+
+  document.getElementById('stat-posts').textContent = posts.length;
+  document.getElementById('stat-comments').textContent = comments.length;
+  document.getElementById('stat-users').textContent = users.length;
+
+  const ul = document.getElementById('user-list');
+  if (!users.length) {
+    ul.innerHTML = '<p style="color:var(--muted);font-size:0.85rem">No users yet.</p>';
+    return;
+  }
+  ul.innerHTML = users.slice(0, 8).map(u => `
+    <div class="user-list-item">
+      <div class="mini-av">${initials(u.name)}</div>
+      <div>
+        <div style="font-weight:600;font-size:0.85rem">${escHtml(u.name)}</div>
+        <div style="color:var(--muted);font-size:0.75rem">@${escHtml(u.username)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function scrollToPostForm() {
+  document.getElementById('post-form-anchor').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ----------------------------------------------------------------
+// POST DETAIL
+// ----------------------------------------------------------------
+function openPost(postId) {
+  const session = DB.session;
+  if (!session) return;
+  currentPostId = postId;
+
+  const posts = DB.posts;
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+
+  const isOwner = post.authorId === session.id;
+
+  const postHtml = `
+    <div style="margin-bottom:8px">
+      ${isOwner ? '<span class="badge badge-you">Your Post</span>' : ''}
+    </div>
+    <h1 class="detail-title">${escHtml(post.title)}</h1>
+    <div class="detail-meta">
+      <div class="detail-avatar">${initials(post.authorName)}</div>
+      <div>
+        <div style="font-weight:600">${escHtml(post.authorName)}</div>
+        <div style="color:var(--muted);font-size:0.82rem">${formatDate(post.createdAt)}${post.updatedAt ? ' · edited ' + formatDate(post.updatedAt) : ''}</div>
+      </div>
+    </div>
+    <div class="detail-body">${escHtml(post.content).replace(/\n/g, '<br>')}</div>
+    ${isOwner ? `
+    <div class="detail-post-actions">
+      <button class="btn btn-secondary btn-sm" onclick="openEditDetail('${post.id}')">✏️ Edit Post</button>
+      <button class="btn btn-danger btn-sm" onclick="deletePostFromDetail('${post.id}')">🗑️ Delete Post</button>
+    </div>
+    <div class="edit-form-inline" id="detail-edit-form">
+      <input type="text" id="detail-edit-title" value="${escAttr(post.title)}" placeholder="Title" />
+      <textarea id="detail-edit-content">${escHtml(post.content)}</textarea>
+      <div class="edit-btns">
+        <button class="btn btn-primary btn-sm" onclick="saveDetailEdit('${post.id}')">Save Changes</button>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('detail-edit-form').classList.remove('open')">Cancel</button>
+      </div>
+    </div>
+    ` : ''}
+  `;
+
+  document.getElementById('detail-post-content').innerHTML = postHtml;
+  document.getElementById('nav-username2').textContent = session.name;
+
+  renderComments(postId);
+  showScreen('detail-screen');
+}
+
+function openEditDetail(postId) {
+  document.getElementById('detail-edit-form').classList.toggle('open');
+}
+
+function saveDetailEdit(postId) {
+  const title = document.getElementById('detail-edit-title').value.trim();
+  const content = document.getElementById('detail-edit-content').value.trim();
+  if (!title || !content) {
+    showToast('Title and content cannot be empty.', true);
+    return;
+  }
+  const posts = DB.posts;
+  const idx = posts.findIndex(p => p.id === postId);
+  if (idx === -1) return;
+  posts[idx].title = title;
+  posts[idx].content = content;
+  posts[idx].updatedAt = Date.now();
+  DB.posts = posts;
+  showToast('Post updated!');
+  openPost(postId);
+}
+
+function deletePostFromDetail(postId) {
+  if (!confirm('Delete this post and all its comments?')) return;
+  let posts = DB.posts;
+  posts = posts.filter(p => p.id !== postId);
+  DB.posts = posts;
+  let comments = DB.comments;
+  comments = comments.filter(c => c.postId !== postId);
+  DB.comments = comments;
+  showToast('Post deleted.');
+  showBlog();
+}
+
+// ----------------------------------------------------------------
+// COMMENTS
+// ----------------------------------------------------------------
+function renderComments(postId) {
+  const comments = DB.comments.filter(c => c.postId === postId);
+  const session = DB.session;
+  const heading = document.getElementById('comments-heading');
+  heading.textContent = 'Comments (' + comments.length + ')';
+
+  const container = document.getElementById('comments-container');
+  if (!comments.length) {
+    container.innerHTML = '<div class="no-comments">No comments yet. Start the conversation! 💬</div>';
+    return;
+  }
+  container.innerHTML = comments.map(c => {
+    const isOwner = session && c.authorId === session.id;
+    return `
+      <div class="comment-card">
+        <div class="comment-meta">
+          <div class="comment-author">
+            <div class="av">${initials(c.authorName)}</div>
+            <strong>${escHtml(c.authorName)}</strong>
+            <span>· ${formatDate(c.createdAt)}</span>
+            ${isOwner ? '<span class="badge badge-you">You</span>' : ''}
+          </div>
+        </div>
+        <div class="comment-body">${escHtml(c.content).replace(/\n/g, '<br>')}</div>
+        ${isOwner ? `<button class="comment-delete" title="Delete comment" onclick="deleteComment('${c.id}')">✕</button>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function submitComment() {
+  const session = DB.session;
+  if (!session || !currentPostId) return;
+  const text = document.getElementById('comment-text').value.trim();
+  if (!text) {
+    showToast('Comment cannot be empty.', true);
+    return;
+  }
+  const comment = {
+    id: uid(),
+    postId: currentPostId,
+    authorId: session.id,
+    authorName: session.name,
+    content: text,
+    createdAt: Date.now()
+  };
+  const comments = DB.comments;
+  comments.push(comment);
+  DB.comments = comments;
+  document.getElementById('comment-text').value = '';
+  showToast('Comment posted!');
+  renderComments(currentPostId);
+}
+
+function deleteComment(commentId) {
+  if (!confirm('Delete this comment?')) return;
+  let comments = DB.comments;
+  comments = comments.filter(c => c.id !== commentId);
+  DB.comments = comments;
+  showToast('Comment deleted.');
+  renderComments(currentPostId);
+}
+
+// ----------------------------------------------------------------
+// SECURITY HELPERS
+// ----------------------------------------------------------------
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function escAttr(str) {
+  return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ----------------------------------------------------------------
+// INIT
+// ----------------------------------------------------------------
+window.addEventListener('DOMContentLoaded', () => {
+  const session = DB.session;
+  if (session) {
+    enterBlog(session);
+  } else {
+    showScreen('auth-screen');
+  }
+});
+</script>
+</body>
+</html>
